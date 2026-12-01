@@ -29,6 +29,8 @@ $porcentaje = $g['total'] > 0 ? round(100 * $g['verificados'] / $g['total']) : 0
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SolveIt — Administración</title>
 <link rel="stylesheet" href="css/estilos.css">
+<!-- Capa visual común de la app (la misma del pizarrón). Solo CSS. -->
+<link rel="stylesheet" href="css/pizarron.css">
 </head>
 <body>
   <?php barra_superior($usuario, 'admin'); ?>

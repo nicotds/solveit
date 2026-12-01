@@ -38,6 +38,8 @@ $etiquetas = [
 <title>SolveIt — Historial</title>
 <link rel="stylesheet" href="lib/katex/katex.min.css">
 <link rel="stylesheet" href="css/estilos.css">
+<!-- Capa visual común de la app (la misma del pizarrón). Solo CSS. -->
+<link rel="stylesheet" href="css/pizarron.css">
 </head>
 <body>
   <?php barra_superior($usuario, 'historial'); ?>

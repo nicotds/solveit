@@ -1,0 +1,490 @@
+/* =====================================================================
+   SolveIt — Capa visual de la app (css/pizarron.css)
+   ---------------------------------------------------------------------
+   Nació para el pizarrón (index.php) y ahora la comparten historial.php,
+   problema.php, admin.php, login.php y registro.php. Se carga DESPUÉS de
+   css/estilos.css y solo cambia la apariencia: no toca ids, clases ni
+   atributos que usan los scripts. Los colores de la app se mantienen.
+
+   De la landing toma: Newsreader en títulos y logo, Inter local, bordes
+   finos, esquinas amplias, papel milimetrado tenue y la misma curva de
+   animación, cubic-bezier(.22, 1, .36, 1).
+
+   Índice
+     1. Fuentes locales
+     2. Variables
+     3. Fondo y títulos
+     4. Barra superior
+     5. Botones (y estados de carga)
+     6. Tablero: herramientas + lienzo + acciones
+     7. Paneles y confirmación de la lectura
+     8. Solución y sello de verificación
+     9. Práctica
+    10. Avisos de error y de éxito
+    11. Modo demo
+    12. Historial, problema guardado y administración
+    13. Móvil (≤ 640 px)
+    14. Movimiento reducido
+   (Las pantallas de inicio de sesión y registro tienen además css/acceso.css.)
+   ===================================================================== */
+
+/* ---------- 1. Fuentes locales (las mismas de la landing, sin internet) ---------- */
+@font-face {
+  font-family: "Newsreader";
+  src: url("../fonts/newsreader-variable.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+/* estilos.css ya pide "Inter"; con esto se usa el archivo local en vez de depender del sistema */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-variable.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+}
+
+/* ---------- 2. Variables ---------- */
+:root {
+  --pz-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --pz-curva: cubic-bezier(.22, 1, .36, 1);
+  --pz-radio: 14px;
+  --pz-radio-g: 22px;
+  --pz-linea: #e3e6ee;
+  --pz-papel: rgba(59, 91, 219, .07);     /* líneas del papel milimetrado */
+  --pz-tinte: rgba(108, 92, 255, .12);    /* resplandor violeta muy suave: guiño a la landing */
+  --pz-sombra: 0 0 0 1px rgba(20, 22, 40, .06), 0 1px 2px rgba(20, 22, 40, .04), 0 14px 34px -16px rgba(20, 22, 40, .18);
+  --pz-sombra-alta: 0 0 0 1px rgba(20, 22, 40, .06), 0 2px 4px rgba(20, 22, 40, .04), 0 28px 56px -24px rgba(31, 52, 140, .32);
+
+  /* Iconos para botones (máscaras SVG, heredan el color del texto) */
+  --pz-ico-leer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h2'/%3E%3Cpath d='M17 3h2a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M21 17v2a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M7 21H5a2 2 0 0 1-2-2v-2'/%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E");
+  --pz-ico-resolver: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M10 2.5c.65 4.9 2.6 6.85 7.5 7.5-4.9.65-6.85 2.6-7.5 7.5-.65-4.9-2.6-6.85-7.5-7.5 4.9-.65 6.85-2.6 7.5-7.5Z'/%3E%3Cpath d='M18.5 14c.3 2.25 1.2 3.15 3.5 3.5-2.3.35-3.2 1.25-3.5 3.5-.3-2.25-1.2-3.15-3.5-3.5 2.3-.35 3.2-1.25 3.5-3.5Z'/%3E%3C/svg%3E");
+  --pz-ico-similar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m17 2 4 4-4 4'/%3E%3Cpath d='M3 11v-1a4 4 0 0 1 4-4h14'/%3E%3Cpath d='m7 22-4-4 4-4'/%3E%3Cpath d='M21 13v1a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+}
+
+/* ---------- 3. Fondo y títulos ---------- */
+/* no-repeat: si la página es corta, el resplandor no se repite más abajo */
+body {
+  background-color: var(--fondo);
+  background-image: radial-gradient(1200px 520px at 50% -180px, var(--pz-tinte), transparent 70%);
+  background-repeat: no-repeat;
+}
+/* Papel milimetrado tenue arriba de la página; se desvanece hacia abajo y a los lados */
+body::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 620px; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(var(--pz-papel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pz-papel) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center 0;
+  -webkit-mask-image: radial-gradient(ellipse 55% 90% at 50% 0%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(ellipse 55% 90% at 50% 0%, #000 0%, transparent 80%);
+}
+/* Títulos de los pasos en serif, como los de la landing */
+.contenido > h2, .panel h2 {
+  font-family: var(--pz-serif); font-weight: 460; letter-spacing: -.025em; color: var(--tinta);
+}
+.contenido > h2 { margin: 40px 0 18px; font-size: clamp(1.75rem, 3.2vw, 2.2rem); line-height: 1.12; }
+
+/* ---------- 4. Barra superior ---------- */
+.barra {
+  background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom-color: rgba(20, 22, 40, .07);
+}
+/* Logo: la raíz con destello de la landing, sobre el cuadro azul de la app */
+.marca { gap: 10px; font-family: var(--pz-serif); font-weight: 500; font-size: 1.5rem; letter-spacing: -.02em; }
+.marca::before {
+  content: ""; width: 30px; height: 30px; border-radius: 9px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 17.5 7 15.5l5.5 10.5L19 6.5h5.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M28.5 3.2c.36 2.05 1.15 2.84 3.2 3.2-2.05.36-2.84 1.15-3.2 3.2-.36-2.05-1.15-2.84-3.2-3.2 2.05-.36 2.84-1.15 3.2-3.2Z' fill='white'/%3E%3C/svg%3E") center / 19px no-repeat,
+    linear-gradient(145deg, #5a77ee, var(--acento-osc));
+}
+/* Enlaces como control segmentado (la píldora de la landing, en versión clara) */
+.barra nav {
+  gap: 2px; padding: 4px; border-radius: 12px;
+  background: rgba(20, 22, 40, .045); box-shadow: inset 0 0 0 1px rgba(20, 22, 40, .04);
+}
+.barra nav a { padding: 6px 14px; border-radius: 9px; color: var(--tinta-2); }
+.barra nav a:hover { background: rgba(255, 255, 255, .85); color: var(--tinta); }
+.barra nav a.activo {
+  background: #fff; color: var(--acento-osc);
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .1), 0 0 0 1px rgba(20, 22, 40, .04);
+}
+.barra .usuario .avatar { background: linear-gradient(145deg, #eef1ff, #dce3ff); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--acento-borde); }
+.barra .usuario a { padding: 6px 12px; border-radius: 9px; transition: background .2s, color .2s, border-color .2s; }
+.barra .usuario a:hover { background: var(--superficie-2); }
+
+/* ---------- 5. Botones ---------- */
+/* Principal (Leer, Resolver, Comprobar…): el azul de la app con brillo y sombra suave */
+button:not(.herr), .enlace-boton:not(.herr) {
+  border-radius: 12px; font-weight: 600;
+  background: linear-gradient(180deg, #4d6be6 0%, var(--acento) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 2px rgba(31, 52, 140, .3), 0 8px 18px -8px rgba(59, 91, 219, .65);
+  transition: background .2s, box-shadow .3s var(--pz-curva), transform .3s var(--pz-curva), opacity .2s;
+}
+button:not(.herr):hover:not(:disabled), .enlace-boton:not(.herr):hover {
+  background: linear-gradient(180deg, #5876ea 0%, #3452d4 100%);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 4px rgba(31, 52, 140, .25), 0 14px 26px -10px rgba(59, 91, 219, .7);
+}
+/* Secundario (.herr): blanco con borde fino */
+button.herr, .enlace-boton.herr {
+  border-radius: 12px; border-color: #dcdfe7; background: #fff; color: var(--tinta);
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .05);
+  transition: background .2s, border-color .2s, box-shadow .3s var(--pz-curva), transform .3s var(--pz-curva), color .2s;
+}
+button.herr:hover:not(:disabled), .enlace-boton.herr:hover {
+  background: #f7f8fb; border-color: #c9cedb; transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .05), 0 8px 18px -10px rgba(20, 22, 40, .25);
+}
+button:not(.herr):disabled, button.herr:disabled { box-shadow: none; transform: none; }
+
+/* Iconos de los botones principales (sin tocar el HTML: van en ::before) */
+#btnLeer, #btnResolver { min-height: 46px; padding: 11px 22px 11px 18px; font-size: 1rem; }
+#btnLeer::before, #btnResolver::before, #btnSimilar::before {
+  content: ""; flex: none; width: 17px; height: 17px; background-color: currentColor;
+  -webkit-mask: var(--pz-ico) center / contain no-repeat; mask: var(--pz-ico) center / contain no-repeat;
+}
+#btnLeer { --pz-ico: var(--pz-ico-leer); }
+#btnResolver { --pz-ico: var(--pz-ico-resolver); }
+#btnSimilar { --pz-ico: var(--pz-ico-similar); }
+
+/* Estados de carga. Los scripts solo desactivan el botón y cambian su texto
+   ("Leyendo…", "Resolviendo…", "Creando ejercicio…"); aquí el icono se vuelve
+   un círculo que gira.
+   · Leer y "Dame un ejercicio parecido" solo se desactivan mientras cargan.
+   · Resolver también se desactiva si la expresión no es válida; por eso solo cuenta
+     como "cargando" si no hay error en el campo y la vista previa tiene una fórmula
+     (solver.js la vacía cuando el campo está vacío o solo tiene espacios). */
+#btnLeer:disabled,
+#btnSimilar:disabled,
+#panelConfirmar:has(#errorCampo[hidden]):has(#vistaPrevia:not(:empty)) #btnResolver:disabled {
+  opacity: 1; cursor: progress;
+}
+#btnLeer:disabled::before,
+#btnSimilar:disabled::before,
+#panelConfirmar:has(#errorCampo[hidden]):has(#vistaPrevia:not(:empty)) #btnResolver:disabled::before {
+  width: 15px; height: 15px; border-radius: 50%; background: none;
+  -webkit-mask: none; mask: none;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: pz-girar .7s linear infinite;
+}
+@keyframes pz-girar { to { transform: rotate(360deg); } }
+
+/* ---------- 6. Tablero: herramientas + lienzo + acciones en una sola tarjeta ---------- */
+.pz-tablero {
+  position: relative; overflow: hidden; border-radius: var(--pz-radio-g);
+  background: #fff; box-shadow: var(--pz-sombra-alta);
+}
+
+/* Barra de herramientas en rejilla: [Lápiz | Borrador]  ·····  [Deshacer] [Limpiar] */
+.pz-tablero .herramientas {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 4px;
+  margin: 0; padding: 10px 12px;
+  background: linear-gradient(180deg, #fdfdff, #f7f8fb); border-bottom: 1px solid var(--borde);
+}
+/* La "pista" gris detrás de Lápiz y Borrador es un pseudo-elemento que ocupa sus dos columnas:
+   así parecen un selector segmentado sin agregar HTML */
+.pz-tablero .herramientas::before {
+  content: ""; grid-row: 1; grid-column: 1 / 3; align-self: stretch;
+  border-radius: 12px; background: #eceef4; box-shadow: inset 0 1px 2px rgba(20, 22, 40, .07);
+}
+.pz-tablero #btnLapiz { grid-row: 1; grid-column: 1; margin: 3px 0 3px 3px; }
+.pz-tablero #btnBorrador { grid-row: 1; grid-column: 2; margin: 3px 3px 3px 0; }
+.pz-tablero #btnDeshacer { grid-row: 1; grid-column: 4; }
+.pz-tablero #btnLimpiar { grid-row: 1; grid-column: 5; }
+.pz-tablero .herramientas button {
+  position: relative; z-index: 1; min-height: 36px; padding: 7px 13px; gap: 7px;
+  border-radius: 9px; border-color: transparent; background: transparent; box-shadow: none;
+  color: var(--tinta-2); font-size: .875rem; font-weight: 550;
+}
+.pz-tablero .herramientas button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .9); color: var(--tinta); border-color: transparent;
+  transform: none; box-shadow: 0 1px 2px rgba(20, 22, 40, .06);
+}
+/* Herramienta activa (la clase .activo la pone pizarron.js): ficha blanca y elevada */
+.pz-tablero .herramientas button.activo {
+  background: #fff; color: var(--acento-osc); border-color: transparent;
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .12), 0 0 0 1px rgba(20, 22, 40, .05);
+}
+.pz-tablero .herramientas .icono { width: 16px; height: 16px; }
+.pz-tablero #btnDeshacer:disabled { opacity: .38; }
+/* Limpiar borra todo: al pasar el mouse se tiñe de rojo */
+.pz-tablero #btnLimpiar:hover:not(:disabled) { color: var(--rojo); background: var(--rojo-fondo); }
+
+/* Lienzo: el canvas no lleva borde ni relleno propios (pizarron.js mide su tamaño en pantalla
+   para que el trazo siga al puntero). touch-action: none sigue viniendo de estilos.css. */
+.pz-tablero .marco-pizarron { border: 0; border-radius: 0; box-shadow: none; }
+/* Líneas guía (5 franjas, como antes) + puntos de papel cuadriculado. Están en el CSS del
+   contenedor, encima del canvas: NO forman parte del dibujo ni del PNG que se envía a la IA. */
+.pz-tablero .marco-pizarron::after {
+  background-image:
+    linear-gradient(to bottom, transparent calc(100% - 1px), rgba(59, 91, 219, .17) calc(100% - 1px)),
+    radial-gradient(circle, rgba(20, 22, 40, .11) 1px, transparent 1.5px);
+  background-size: 100% 20%, 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+/* Con el borrador activo, el cursor muestra un círculo del tamaño del borrador */
+.pz-tablero:has(#btnBorrador.activo) #lienzo {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='12' fill='white' fill-opacity='.55' stroke='%233b5bdb' stroke-width='1.5'/%3E%3C/svg%3E") 14 14, cell;
+}
+/* Mientras la IA lee, una franja de luz recorre el pizarrón (solo se ve, no bloquea nada) */
+.pz-tablero:has(#btnLeer:disabled) .marco-pizarron::before {
+  content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 34%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(59, 91, 219, .14), transparent);
+  animation: pz-escanear 1.4s ease-in-out infinite;
+}
+@keyframes pz-escanear { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* Pie del tablero: Leer, teclado y modo demo */
+.pz-tablero .acciones {
+  margin: 0; padding: 12px 14px; gap: 10px;
+  background: linear-gradient(180deg, #f9fafc, #f5f6fa); border-top: 1px solid var(--borde);
+}
+.pz-tablero .enlace-chico {
+  padding: 8px 12px; border-radius: 9px; color: var(--apagado); font-weight: 500; text-decoration: none;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.pz-tablero .enlace-chico:hover { background: #fff; color: var(--acento-osc); box-shadow: 0 0 0 1px var(--borde); }
+#avisoLectura { margin-top: 14px; }
+
+/* ---------- 7. Paneles y confirmación de la lectura ---------- */
+.panel {
+  margin-top: 22px; padding: 26px 28px 28px; border-radius: var(--pz-radio-g); box-shadow: var(--pz-sombra);
+  animation: pz-aparecer .55s var(--pz-curva) both;   /* entra con desenfoque, como en la landing */
+}
+@keyframes pz-aparecer { from { opacity: 0; transform: translate3d(0, 12px, 0); filter: blur(6px); } }
+.panel h2 { margin: 0 0 18px; font-size: 1.55rem; line-height: 1.2; }
+
+/* Dudas de la lectura (ámbar, con icono) */
+.dudas {
+  position: relative; padding: 13px 16px 13px 46px; border-radius: var(--pz-radio);
+  background: linear-gradient(180deg, #fffbf0, var(--ambar-fondo));
+}
+.dudas::before {
+  content: ""; position: absolute; left: 16px; top: 14px; width: 19px; height: 19px; background-color: currentColor;
+  -webkit-mask: var(--ico-alerta) center / contain no-repeat; mask: var(--ico-alerta) center / contain no-repeat;
+}
+.dudas ul { margin-top: 4px; }
+
+/* Campo para corregir la lectura (y el de la práctica) */
+#panelConfirmar label[for="campoExpresion"] { margin-bottom: 8px; color: var(--tinta-2); font-weight: 600; }
+#campoExpresion, #respuestaPractica {
+  min-height: 54px; padding: 12px 16px; border-radius: var(--pz-radio);
+  font-size: 1.25rem; letter-spacing: .02em; background: #fbfbfd; border-color: #d7dae3;
+  box-shadow: inset 0 1px 2px rgba(20, 22, 40, .05);
+}
+#respuestaPractica { font-size: 1.1rem; }   /* su texto de ejemplo es largo */
+#campoExpresion:focus, #respuestaPractica:focus { background: #fff; border-color: var(--acento); box-shadow: 0 0 0 4px var(--anillo); }
+#campoExpresion::placeholder, #respuestaPractica::placeholder { color: #82879a; }
+
+/* Vista previa con KaTeX sobre papel punteado, con una etiqueta pequeña */
+.vista-katex {
+  position: relative; min-height: 104px; margin: 14px 0; padding: 26px 16px 16px; border-radius: var(--pz-radio);
+  border-color: var(--pz-linea); font-size: 1.55rem;
+  background-color: #fbfbfd;
+  background-image: radial-gradient(circle, rgba(20, 22, 40, .08) 1px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+#vistaPrevia::before, #ejercicioPractica::before, #exprProblema::before {
+  position: absolute; top: 9px; left: 12px;
+  font: 650 .66rem/1 "Inter", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--apagado);
+}
+#vistaPrevia::before { content: "Vista previa"; }
+#ejercicioPractica::before { content: "Ejercicio"; }
+#exprProblema::before { content: "Expresión"; }   /* problema.php */
+.ayuda code { background: #eef0f6; box-shadow: inset 0 0 0 1px #e1e4ec; }
+
+/* Nivel de explicación como control segmentado: Básica | Avanzada */
+.fila-resolver { gap: 12px 18px; margin-top: 6px; }
+.panel .nivel { gap: 0; }
+.panel .nivel label { padding: 8px 16px; border-radius: 0; background: #fff; border-color: #d7dae3; }
+.panel .nivel label:first-of-type { margin-left: 10px; border-radius: 999px 0 0 999px; }
+.panel .nivel label:last-of-type { margin-left: -1px; border-radius: 0 999px 999px 0; }
+.panel .nivel label:has(input:checked) { position: relative; z-index: 1; }
+
+/* ---------- 8. Solución y sello de verificación ---------- */
+.sello { padding: 15px 18px 15px 52px; border-radius: var(--pz-radio); font-size: .95rem; line-height: 1.5; }
+.sello::before { left: 17px; top: 15px; width: 22px; height: 22px; }
+.sello.bueno {
+  background: linear-gradient(180deg, #f2fbf6, #e8f7ee); border-color: #b9e2c8; color: #12663a;
+  box-shadow: 0 0 0 4px rgba(21, 122, 61, .06);
+}
+.sello.malo { background: linear-gradient(180deg, #fff6f5, var(--rojo-fondo)); box-shadow: 0 0 0 4px rgba(180, 35, 24, .05); }
+.sello.medio { background: linear-gradient(180deg, #fffcf2, var(--ambar-fondo)); box-shadow: 0 0 0 4px rgba(138, 90, 0, .05); }
+.sello .comprobacion { color: var(--tinta); font-size: 1.06em; }
+/* Al mostrarse la solución, el sello "se estampa" un instante después del panel */
+#panelSolucion:not([hidden]) .sello { animation: pz-sello .6s var(--pz-curva) .15s both; }
+@keyframes pz-sello { from { opacity: 0; transform: scale(.97); } }
+
+/* Resultado destacado sobre papel milimetrado que se desvanece */
+.resultado {
+  position: relative; overflow: hidden; padding: 24px 18px 26px; border-radius: 18px;
+  border-color: var(--acento-borde);
+  background: radial-gradient(130% 140% at 50% -10%, #fff 0%, #f4f6ff 55%, var(--acento-suave) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 26px -18px rgba(59, 91, 219, .5);
+}
+.resultado::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(59, 91, 219, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 91, 219, .07) 1px, transparent 1px);
+  background-size: 22px 22px; background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000, transparent 75%);
+}
+.resultado > * { position: relative; }
+.resultado .etiqueta { letter-spacing: .14em; }
+.resultado .valor { font-size: 2.35rem; }
+
+/* Pasos: numeración con el degradado del logo y fórmulas en tarjetas blancas */
+details > summary { margin: 6px -10px 4px; padding: 8px 10px; border-radius: 10px; transition: background .2s; }
+details > summary:hover { background: #f3f4f8; }
+.pasos li::before {
+  background: linear-gradient(145deg, #5a77ee, var(--acento-osc)); color: #fff;
+  box-shadow: 0 2px 6px rgba(47, 73, 184, .3), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.pasos li:not(:last-child)::after { background: linear-gradient(to bottom, var(--acento-borde), var(--borde)); }
+.pasos li > strong { font-size: 1rem; }
+/* Si una fórmula no cabe, se puede desplazar (overflow-x de estilos.css); una sombra en la
+   orilla lo indica. Técnica "scroll shadows": las capas "local" se mueven con el contenido
+   y tapan la sombra cuando ya no hay nada más que ver de ese lado. */
+.pasos .formula {
+  padding: 6px 14px; border-radius: 12px; border-color: var(--pz-linea); box-shadow: 0 1px 2px rgba(20, 22, 40, .04);
+  background:
+    linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(20, 22, 40, .16), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 22, 40, .16), transparent) right center / 14px 100% no-repeat scroll,
+    #fff;
+}
+.pasos .explicacion { line-height: 1.6; }
+/* Los pasos aparecen uno tras otro */
+#panelSolucion:not([hidden]) .pasos li { animation: pz-aparecer .5s var(--pz-curva) both; }
+#panelSolucion:not([hidden]) .pasos li:nth-child(2) { animation-delay: .08s; }
+#panelSolucion:not([hidden]) .pasos li:nth-child(3) { animation-delay: .16s; }
+#panelSolucion:not([hidden]) .pasos li:nth-child(n+4) { animation-delay: .24s; }
+
+/* Resumen como cita en serif */
+.resumen-final {
+  padding: 4px 0 4px 16px; border-left-color: var(--acento);
+  font-family: var(--pz-serif); font-style: normal; font-size: 1.15rem; line-height: 1.45; color: var(--tinta-2);
+}
+/* "✓ Guardado en tu historial. Abrirlo" (si se guardó, trae un enlace) */
+#estadoGuardado:has(a) {
+  display: flex; width: fit-content; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
+  background: var(--verde-fondo); color: var(--verde); border: 1px solid var(--verde-borde); font-weight: 500;
+}
+#estadoGuardado:has(a) a { color: inherit; font-weight: 650; }
+
+/* ---------- 9. Práctica ---------- */
+#panelPractica label[for="respuestaPractica"] { margin-bottom: 8px; color: var(--tinta-2); font-weight: 600; }
+#panelPractica .fila-resolver { margin-top: 14px; }
+.resultado-practica { padding: 13px 16px; border-radius: var(--pz-radio); animation: pz-aviso .35s var(--pz-curva) both; }
+
+/* ---------- 10. Avisos de error y de éxito (con icono) ---------- */
+.error, .exito {
+  position: relative; padding: 12px 16px 12px 44px; border-radius: var(--pz-radio); line-height: 1.45;
+  animation: pz-aviso .35s var(--pz-curva) both;
+}
+.error { background: linear-gradient(180deg, #fff7f6, var(--rojo-fondo)); }
+.error::before, .exito::before {
+  content: ""; position: absolute; left: 15px; top: 13px; width: 18px; height: 18px; background-color: currentColor;
+  -webkit-mask: var(--ico-error) center / contain no-repeat; mask: var(--ico-error) center / contain no-repeat;
+}
+.exito::before { -webkit-mask-image: var(--ico-ok); mask-image: var(--ico-ok); }
+@keyframes pz-aviso { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
+
+/* ---------- 11. Modo demo ---------- */
+.aviso-demo {
+  position: relative; padding: 14px 18px 14px 48px; border-radius: var(--pz-radio);
+  box-shadow: 0 0 0 4px rgba(138, 90, 0, .05);
+}
+.aviso-demo::before {
+  content: ""; position: absolute; left: 17px; top: 15px; width: 19px; height: 19px; background-color: currentColor;
+  -webkit-mask: var(--ico-alerta) center / contain no-repeat; mask: var(--ico-alerta) center / contain no-repeat;
+}
+.aviso-demo a { font-weight: 600; }
+.ejemplos { gap: 10px; }
+.ejemplos button { min-height: 40px; padding: 9px 16px; border-radius: 999px; }
+.ejemplos button:hover:not(:disabled) { border-color: var(--acento); background: var(--acento-suave); color: var(--acento-osc); }
+
+/* ---------- 12. Historial, problema guardado y administración ---------- */
+/* Estadísticas: tarjetas con el número grande en serif */
+.estadisticas > div { padding: 18px 20px 16px; border-radius: 18px; box-shadow: var(--pz-sombra); }
+.estadisticas b { font-family: var(--pz-serif); font-weight: 480; font-size: 2.3rem; letter-spacing: -.03em; }
+/* Filas del historial: tarjetas que se elevan un poco al pasar el mouse */
+.fila-historial {
+  border-radius: 16px; box-shadow: var(--pz-sombra);
+  transition: box-shadow .3s var(--pz-curva), transform .3s var(--pz-curva);
+}
+.fila-historial:hover { box-shadow: var(--pz-sombra-alta); transform: translateY(-2px); }
+/* "Abrir" sigue siendo secundario en cada fila (si no, serían muchos botones azules juntos) */
+.fila-historial .enlace-boton { background: #fff; color: var(--tinta); border-color: #dcdfe7; box-shadow: 0 1px 2px rgba(20, 22, 40, .05); }
+.fila-historial .enlace-boton:hover {
+  background: #f7f8fb; border-color: #c9cedb;
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .05), 0 8px 18px -10px rgba(20, 22, 40, .25);
+}
+/* "Borrar" conserva su rojo también al pasar el mouse */
+button.herr.peligro { color: var(--rojo); }
+button.herr.peligro:hover:not(:disabled) { color: var(--rojo); background: var(--rojo-fondo); border-color: var(--rojo-borde); }
+/* Enlace "Volver al historial" como una píldora discreta */
+.volver { padding: 6px 12px 6px 8px; border-radius: 9px; transition: background .2s, color .2s, box-shadow .2s; }
+.volver:hover { background: rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px var(--borde); }
+.panel.vacio { border: 1px dashed #cfd4e0; box-shadow: none; background: rgba(255, 255, 255, .7); }
+/* Tabla de administración: encabezado en un tono suave. Si no cabe, se desplaza
+   (overflow-x de estilos.css) y una sombra en la orilla lo indica, como en las fórmulas. */
+.panel.tabla-scroll {
+  padding: 6px 10px;
+  background:
+    linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(20, 22, 40, .14), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 22, 40, .14), transparent) right center / 14px 100% no-repeat scroll,
+    #fff;
+}
+.tabla th { background: #f7f8fb; }
+
+/* ---------- 13. Móvil (≤ 640 px) ---------- */
+@media (max-width: 640px) {
+  .barra-in { padding: 10px 16px 12px; }
+  .marca { font-size: 1.35rem; }
+  .barra nav { width: 100%; }
+  .barra nav a { flex: 1; text-align: center; }
+
+  .contenido > h2 { margin: 28px 0 14px; font-size: 1.6rem; }
+
+  /* Herramientas en 4 columnas iguales, con el icono arriba del texto */
+  .pz-tablero { border-radius: 18px; }
+  .pz-tablero .herramientas { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; }
+  .pz-tablero #btnDeshacer { grid-column: 3; }
+  .pz-tablero #btnLimpiar { grid-column: 4; }
+  .pz-tablero .herramientas button { flex-direction: column; gap: 4px; min-height: 54px; padding: 6px 2px; font-size: .75rem; }
+  .pz-tablero .herramientas .icono { width: 18px; height: 18px; }
+
+  /* Acciones apiladas y a lo ancho, fáciles de tocar */
+  .pz-tablero .acciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; }
+  .pz-tablero .acciones button { width: 100%; }
+  .pz-tablero .enlace-chico { justify-self: center; margin: 0; }
+
+  .panel { margin-top: 18px; padding: 22px 18px; border-radius: 18px; }
+  .panel h2 { font-size: 1.4rem; }
+  /* 16 px o más: así iOS no acerca la pantalla al tocar el campo */
+  #campoExpresion, #respuestaPractica { min-height: 50px; font-size: 1.1rem; }
+  .vista-katex { min-height: 92px; font-size: 1.25rem; }
+  .fila-resolver { align-items: stretch; }
+  .fila-resolver > button, .fila-resolver > .enlace-boton, #btnSimilar { width: 100%; }
+  .panel .nivel { width: 100%; justify-content: center; }
+  .resultado .valor { font-size: 1.9rem; }
+  .sello { padding-left: 46px; }
+  .sello::before { left: 14px; }
+  /* Pasos un poco más compactos para que quepan más fórmulas sin desplazar */
+  .pasos li { padding-left: 40px; }
+  .pasos .formula { padding: 4px 10px; font-size: .9rem; }
+}
+
+/* ---------- 14. Movimiento reducido ---------- */
+/* estilos.css ya apaga todas las animaciones y transiciones; aquí se quitan además
+   los pequeños saltos al pasar el mouse y la franja de lectura se vuelve un tinte fijo. */
+@media (prefers-reduced-motion: reduce) {
+  button:hover, .enlace-boton:hover { transform: none !important; }
+  .pz-tablero:has(#btnLeer:disabled) .marco-pizarron::before { width: 100%; transform: none; background: rgba(59, 91, 219, .06); }
+}

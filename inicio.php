@@ -17,10 +17,6 @@ require __DIR__ . '/php/iconos.php';  // los mismos iconos del pizarrón de la a
 $usuario   = usuario_actual();        // null si nadie inició sesión
 $conSesion = $usuario !== null;
 
-// Datos del pie de página: complétalos con los de tu equipo.
-$materia = '[materia]';
-$autores = '[nombres de los autores]';
-
 // Fondo del héroe: 'matematico' (por defecto) o 'color' (modo B, más sobrio).
 // Para probarlo: inicio.php?fondo=color
 $fondo = (($_GET['fondo'] ?? '') === 'color') ? 'color' : 'matematico';
@@ -204,7 +200,7 @@ $logo = '<svg class="lp-marca-icono" viewBox="0 0 32 32" aria-hidden="true" focu
         <div class="lp-heroe-pin">
           <div class="lp-heroe-contenido">
             <p class="lp-insignia">
-              <span class="lp-insignia-tenue">Proyecto académico</span>
+              <span class="lp-insignia-tenue">Paso a paso</span>
               <span class="lp-punto" aria-hidden="true"></span>
               <span class="lp-brillo">Verificado con PHP</span>
             </p>
@@ -538,12 +534,8 @@ $logo = '<svg class="lp-marca-icono" viewBox="0 0 32 32" aria-hidden="true" focu
     <div class="lp-contenedor lp-pie-in">
       <div class="lp-pie-izq">
         <a class="lp-marca lp-marca--chica" href="#inicio"><?= $logo ?><span>SolveIt</span></a>
-        <p>SolveIt · Proyecto de <?= e($materia) ?> · <?= e($autores) ?></p>
+        <p>Escribe tu ecuación. Entiende cada paso.</p>
       </div>
-      <p class="lp-pie-tec">Hecho con HTML, CSS, PHP, JavaScript y MySQL.</p>
-    </div>
-    <div class="lp-contenedor">
-      <p class="lp-pie-creditos">Animaciones adaptadas de <a href="https://github.com/ibelick/motion-primitives" rel="noopener">Motion-Primitives</a> (licencia MIT) a JavaScript y CSS puros. Tipografías Newsreader e Inter (licencia SIL OFL).</p>
     </div>
   </footer>
 

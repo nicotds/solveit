@@ -1,0 +1,191 @@
+/* =====================================================================
+   SolveIt — Inicio de sesión y registro (css/acceso.css)
+   ---------------------------------------------------------------------
+   Lo comparten login.php y registro.php. Se carga DESPUÉS de estilos.css
+   y pizarron.css (de ahí vienen las fuentes, los botones, el logo y el
+   icono de los avisos). Aquí solo va lo propio de estas dos pantallas.
+
+   Idea: son la puerta entre la landing y la app. El fondo es el de la
+   landing (gris carbón, papel milimetrado y la esfera violeta) y la
+   tarjeta es la de la app (blanca, botón azul, títulos en Newsreader).
+
+   Índice
+     1. Fondo
+     2. Enlace "Volver al inicio"
+     3. Tarjeta y encabezado
+     4. Campos
+     5. Botón para ver la contraseña
+     6. Notas debajo de los campos
+     7. Aviso de error
+     8. Botón principal y estado "enviando"
+     9. Pie de la tarjeta
+    10. Móvil (≤ 640 px)
+    11. Movimiento reducido
+   ===================================================================== */
+
+:root {
+  --acc-ico-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  --acc-ico-flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
+  --acc-ico-candado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='10' x='5' y='11' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. Fondo: el de la landing ---------- */
+body.acceso {
+  flex-direction: column; padding: 84px 16px 56px;
+  background-color: #221e27;
+  background-image:
+    radial-gradient(45% 35% at 50% -8%, rgba(155, 130, 255, .2), transparent 70%),
+    radial-gradient(70% 45% at 50% 108%, rgba(124, 92, 255, .4), transparent 70%);
+  background-repeat: no-repeat;
+}
+/* Papel milimetrado tenue, como en el héroe de la landing (reemplaza el de pizarron.css) */
+body.acceso::before {
+  position: fixed; inset: 0; height: auto;
+  background-image:
+    linear-gradient(rgba(236, 232, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 232, 255, .055) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 80%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 80%);
+}
+/* La esfera violeta asomándose por abajo, como en el cierre de la landing */
+body.acceso::after {
+  content: ""; position: fixed; z-index: -1; left: 50%; bottom: 0; pointer-events: none;
+  width: max(1100px, 150vw); aspect-ratio: 1; border-radius: 50%; opacity: .85;
+  transform: translate(-50%, calc(100% - 22vh));
+  background: radial-gradient(135% 92% at 50% 0%, #8c6dff 0%, #6f57e8 14%, #4c3c9e 32%, rgba(40, 32, 70, 0) 58%);
+  box-shadow: 0 -20px 120px -20px rgba(140, 110, 255, .55), inset 0 1px 0 rgba(225, 215, 255, .55);
+}
+
+/* ---------- 2. Enlace "Volver al inicio" (discreto, arriba a la izquierda) ---------- */
+.acc-volver {
+  position: absolute; top: 22px; left: 24px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 8px 10px; border-radius: 10px;
+  color: rgba(236, 232, 255, .78); font-size: .9rem; font-weight: 500; text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.acc-volver:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.acc-volver:focus-visible { outline: 2px solid #b9a8ff; outline-offset: 2px; }   /* visible sobre fondo oscuro */
+
+/* ---------- 3. Tarjeta y encabezado ---------- */
+.acc-tarjeta {
+  max-width: 430px; padding: 34px 34px 28px; border-radius: 24px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 80px -24px rgba(0, 0, 0, .65), 0 0 120px -40px rgba(124, 92, 255, .5);
+  animation: acc-entrar .6s var(--pz-curva) both;   /* entra con desenfoque, como en la landing */
+}
+@keyframes acc-entrar { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); filter: blur(6px); } }
+.acc-tarjeta .marca { display: flex; justify-content: center; margin-bottom: 20px; }
+.acc-tarjeta h1 {
+  font-family: var(--pz-serif); font-weight: 460; font-size: 2.15rem; line-height: 1.1;
+  letter-spacing: -.025em; text-align: center;
+}
+.acc-tarjeta .subtitulo { margin: 8px 0 24px; text-align: center; text-wrap: balance; }
+
+/* ---------- 4. Campos: etiqueta arriba, 50 px de alto (cómodos para el dedo) ---------- */
+.acc-form { margin: 0; }
+.acc-campo { margin-bottom: 16px; }
+.acc-campo > label { display: block; margin: 0 0 7px; font-size: .88rem; font-weight: 600; color: var(--tinta-2); }
+.acc-campo input {
+  margin: 0; min-height: 50px; padding: 12px 14px; border-radius: 12px;
+  font-size: 1rem;   /* 16 px: así iOS no acerca la pantalla al tocar el campo */
+  background: #fbfbfd; border-color: #d7dae3; box-shadow: inset 0 1px 2px rgba(20, 22, 40, .05);
+}
+.acc-campo input:hover { border-color: #bfc4d1; }
+/* Foco visible: borde azul + anillo */
+.acc-campo input:focus { background: #fff; border-color: var(--acento); box-shadow: 0 0 0 4px var(--anillo); }
+/* Si la persona ya salió del campo y el valor no es válido (p. ej. un correo mal escrito) */
+.acc-campo input:user-invalid { border-color: var(--rojo); }
+.acc-campo input:user-invalid:focus { box-shadow: 0 0 0 4px rgba(180, 35, 24, .16); }
+/* Autocompletado del navegador: un tono suave de la app en vez del amarillo/azul del sistema */
+.acc-campo input:-webkit-autofill {
+  -webkit-text-fill-color: var(--tinta);
+  box-shadow: 0 0 0 1000px #f3f5ff inset;
+}
+.acc-campo input:-webkit-autofill:focus { box-shadow: 0 0 0 1000px #f3f5ff inset, 0 0 0 4px var(--anillo); }
+
+/* ---------- 5. Botón para ver la contraseña (dentro del campo, a la derecha) ---------- */
+.acc-control { position: relative; }
+.acc-control input { padding-right: 54px; }
+.acc-control .acc-ver {
+  position: absolute; top: 50%; right: 3px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: var(--apagado);
+}
+.acc-control .acc-ver:hover:not(:disabled) { background: #eef0f6; color: var(--tinta); box-shadow: none; transform: translateY(-50%); }
+.acc-control .acc-ver:active { transform: translateY(-50%); }
+.acc-control .acc-ver:focus-visible { outline: 3px solid var(--anillo); outline-offset: -3px; }
+.acc-ver svg { width: 20px; height: 20px; }
+/* Ojo abierto o tachado según el estado (aria-pressed lo cambia acceso.js) */
+.acc-ver[aria-pressed="true"] .acc-ojo,
+.acc-ver:not([aria-pressed="true"]) .acc-ojo-no { display: none; }
+
+/* ---------- 6. Notas debajo de los campos (con icono, no solo color) ---------- */
+.acc-tarjeta .acc-campo .acc-nota {
+  position: relative; margin: 7px 0 0; padding-left: 22px; text-align: left;
+  font-size: .8rem; line-height: 1.45; color: var(--apagado);
+}
+.acc-tarjeta .acc-campo .acc-nota:empty { display: none; }
+.acc-tarjeta .acc-campo .acc-nota::before {
+  content: ""; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; background-color: currentColor;
+  -webkit-mask: var(--acc-ico-info) center / contain no-repeat; mask: var(--acc-ico-info) center / contain no-repeat;
+}
+.acc-tarjeta .acc-campo .acc-nota.is-ok { color: var(--verde); }
+.acc-tarjeta .acc-campo .acc-nota.is-ok::before { -webkit-mask-image: var(--ico-ok); mask-image: var(--ico-ok); }
+.acc-tarjeta .acc-campo .acc-nota--aviso { color: var(--ambar); }
+.acc-tarjeta .acc-campo .acc-nota--aviso::before { -webkit-mask-image: var(--ico-alerta); mask-image: var(--ico-alerta); }
+
+/* ---------- 7. Aviso de error: icono (de pizarron.css) + título + mensaje de PHP ---------- */
+.acc-tarjeta .acc-aviso { display: grid; gap: 2px; margin: 0 0 20px; text-align: left; }
+.acc-aviso strong { font-weight: 650; }
+.acc-aviso span { color: #8f1c13; }   /* un poco más oscuro que el título: más fácil de leer */
+.acc-aviso:focus { outline: none; box-shadow: 0 0 0 4px rgba(180, 35, 24, .14); }
+
+/* ---------- 8. Botón principal y estado "enviando" ---------- */
+.acc-tarjeta .acc-enviar[type="submit"] { width: 100%; min-height: 52px; margin-top: 8px; border-radius: 14px; font-size: 1rem; }
+/* Flecha que se adelanta un poco al pasar el mouse */
+.acc-enviar::after {
+  content: ""; flex: none; width: 18px; height: 18px; background-color: currentColor;
+  -webkit-mask: var(--acc-ico-flecha) center / contain no-repeat; mask: var(--acc-ico-flecha) center / contain no-repeat;
+  transition: transform .3s var(--pz-curva);
+}
+.acc-enviar:hover:not(:disabled)::after { transform: translateX(3px); }
+/* acceso.js pone .is-enviando y cambia el texto ("Entrando…", "Creando cuenta…") */
+.acc-tarjeta .acc-enviar.is-enviando { opacity: 1; cursor: progress; }
+.acc-enviar.is-enviando::after { display: none; }
+.acc-enviar.is-enviando::before {
+  content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: pz-girar .7s linear infinite;
+}
+
+/* ---------- 9. Pie de la tarjeta ---------- */
+.acc-tarjeta p.acc-seguro {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 12px 0 0; font-size: .8rem; color: var(--apagado); text-align: center;
+}
+.acc-seguro::before {
+  content: ""; flex: none; width: 14px; height: 14px; background-color: currentColor;
+  -webkit-mask: var(--acc-ico-candado) center / contain no-repeat; mask: var(--acc-ico-candado) center / contain no-repeat;
+}
+/* Enlace entre "Iniciar sesión" y "Crear cuenta" */
+.acc-tarjeta p.acc-cambio {
+  margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--borde);
+  text-align: center; font-size: .92rem; color: var(--apagado);
+}
+.acc-cambio a { font-weight: 650; text-decoration: none; }
+.acc-cambio a:hover { text-decoration: underline; }
+
+/* ---------- 10. Móvil (≤ 640 px) ---------- */
+@media (max-width: 640px) {
+  body.acceso { justify-content: flex-start; padding: 68px 14px 36px; }
+  .acc-volver { top: 14px; left: 10px; }
+  .acc-tarjeta { padding: 28px 20px 22px; border-radius: 20px; }
+  .acc-tarjeta h1 { font-size: 1.85rem; }
+  .acc-tarjeta .subtitulo { margin-bottom: 20px; }
+}
+
+/* ---------- 11. Movimiento reducido ---------- */
+/* estilos.css ya apaga animaciones y transiciones; aquí también el pequeño salto de la flecha */
+@media (prefers-reduced-motion: reduce) {
+  .acc-enviar:hover:not(:disabled)::after { transform: none; }
+}

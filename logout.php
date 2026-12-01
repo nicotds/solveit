@@ -1,7 +1,7 @@
 <?php
-// Cierra la sesión y vuelve al login.
+// Cierra la sesión y vuelve a la landing pública (inicio.php).
 require __DIR__ . '/php/auth.php';
 $_SESSION = [];
 session_destroy();
-header('Location: login.php');
+header('Location: inicio.php');
 exit;

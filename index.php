@@ -4,7 +4,11 @@
 require __DIR__ . '/php/auth.php';
 require __DIR__ . '/php/barra.php';
 require __DIR__ . '/php/demo_datos.php';
-requerir_login();
+// Sin sesión, la entrada al proyecto es la landing pública (inicio.php), no el login.
+if (usuario_actual() === null) {
+    header('Location: inicio.php');
+    exit;
+}
 $usuario = usuario_actual();
 $demo = ($_GET['demo'] ?? '') === '1';
 ?>
@@ -16,6 +20,8 @@ $demo = ($_GET['demo'] ?? '') === '1';
 <title>SolveIt</title>
 <link rel="stylesheet" href="lib/katex/katex.min.css">
 <link rel="stylesheet" href="css/estilos.css">
+<!-- Capa visual del pizarrón (misma familia que la landing). Solo CSS: no cambia la lógica. -->
+<link rel="stylesheet" href="css/pizarron.css">
 </head>
 <body data-demo="<?= $demo ? '1' : '0' ?>">
   <?php barra_superior($usuario, 'pizarron'); ?>
@@ -35,23 +41,26 @@ $demo = ($_GET['demo'] ?? '') === '1';
     <?php else: ?>
       <h2>1. Escribe tu operación o ecuación</h2>
 
-      <div class="herramientas">
-        <button id="btnLapiz" class="herr"><?= icono('lapiz') ?> Lápiz</button>
-        <button id="btnBorrador" class="herr"><?= icono('borrador') ?> Borrador</button>
-        <button id="btnDeshacer" class="herr"><?= icono('deshacer') ?> Deshacer</button>
-        <button id="btnLimpiar" class="herr"><?= icono('limpiar') ?> Limpiar</button>
-      </div>
+      <!-- Solo visual: agrupa herramientas, lienzo y acciones en una tarjeta (css/pizarron.css) -->
+      <div class="pz-tablero">
+        <div class="herramientas">
+          <button id="btnLapiz" class="herr"><?= icono('lapiz') ?> Lápiz</button>
+          <button id="btnBorrador" class="herr"><?= icono('borrador') ?> Borrador</button>
+          <button id="btnDeshacer" class="herr"><?= icono('deshacer') ?> Deshacer</button>
+          <button id="btnLimpiar" class="herr"><?= icono('limpiar') ?> Limpiar</button>
+        </div>
 
-      <!-- Las líneas guía van en el CSS de este contenedor, NO dentro del canvas -->
-      <div class="marco-pizarron">
-        <canvas id="lienzo" width="800" height="350"></canvas>
-      </div>
+        <!-- Las líneas guía van en el CSS de este contenedor, NO dentro del canvas -->
+        <div class="marco-pizarron">
+          <canvas id="lienzo" width="800" height="350"></canvas>
+        </div>
 
-      <p class="acciones">
-        <button id="btnLeer">Leer</button>
-        <button id="btnTeclado" class="herr"><?= icono('teclado') ?> Escribirla con el teclado</button>
-        <a href="index.php?demo=1" class="enlace-chico">Modo demo</a>
-      </p>
+        <p class="acciones">
+          <button id="btnLeer">Leer</button>
+          <button id="btnTeclado" class="herr"><?= icono('teclado') ?> Escribirla con el teclado</button>
+          <a href="index.php?demo=1" class="enlace-chico">Modo demo</a>
+        </p>
+      </div>
     <?php endif; ?>
     <?php if ($demo): ?>
       <p><button id="btnTeclado" class="herr"><?= icono('teclado') ?> Escribir otra con el teclado</button></p>
